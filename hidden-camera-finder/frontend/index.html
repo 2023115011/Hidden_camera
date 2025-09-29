@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hidden Camera Finder - Scan for Hidden Devices</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+</head>
+<body>
+    <div id="navbar-container"></div>
+    
+    <!-- Legal Notice Modal -->
+    <div id="legal-notice-modal" class="legal-notice-modal">
+        <div class="legal-modal-content">
+            <h2>⚠️ Important Safety Notice</h2>
+            <p>This tool is for personal privacy protection only. Use responsibly:</p>
+            <ul>
+                <li>Only scan your own property or with explicit permission</li>
+                <li>Do not tamper with or damage any devices</li>
+                <li>Respect privacy laws in your jurisdiction</li>
+                <li>Report findings to appropriate authorities if needed</li>
+                <li>This tool may produce false positives/negatives</li>
+            </ul>
+            <div class="legal-buttons">
+                <button id="accept-legal" class="btn-accept">I Understand & Accept</button>
+            </div>
+        </div>
+    </div>
+    
+    <main class="container">
+        <header class="hero">
+            <h1>🔍 Hidden Camera Finder</h1>
+            <p class="subtitle">Protect your privacy by detecting potential hidden cameras and surveillance devices in your environment</p>
+        </header>
+
+        <!-- Permissions Section -->
+        <section class="permissions-section hidden" id="permissions-section">
+            <h2>Grant Permissions</h2>
+            <div class="permissions-grid">
+                <div class="permission-item">
+                    <h3>📷 Camera Access</h3>
+                    <p>Needed for live lens and IR detection</p>
+                    <button id="request-camera" class="permission-btn">Grant Camera</button>
+                    <span id="camera-status" class="permission-status status"></span>
+                </div>
+                <div class="permission-item">
+                    <h3>📡 Location Access</h3>
+                    <p>Needed for Wi-Fi network scanning</p>
+                    <button id="request-location" class="permission-btn">Grant Location</button>
+                    <span id="location-status" class="permission-status status"></span>
+                </div>
+                <div class="permission-item">
+                    <h3>🔵 Bluetooth Access</h3>
+                    <p>Needed for BLE device discovery</p>
+                    <button id="request-bluetooth" class="permission-btn">Grant Bluetooth</button>
+                    <span id="bluetooth-status" class="permission-status status"></span>
+                </div>
+            </div>
+            <button id="permissions-complete" class="scan-button hidden">Continue to Scan</button>
+        </section>
+
+        <!-- Camera Scan Section -->
+        <section class="camera-section hidden" id="camera-section">
+            <h2>Live Camera Scan</h2>
+            <div class="camera-buttons">
+                <button id="start-camera" class="secondary-button">Start Camera</button>
+                <button id="ir-mode-toggle" class="secondary-button">IR Mode: Off</button>
+                <button id="capture-image" class="secondary-button hidden">Capture Evidence</button>
+            </div>
+            <video id="camera-video" class="camera-video hidden" autoplay muted playsinline></video>
+            <canvas id="camera-canvas" class="camera-canvas hidden"></canvas>
+            <div id="detection-overlay" class="detection-overlay"></div>
+            <div id="camera-status" class="status-indicator">Camera ready</div>
+            <div id="captured-images" class="captured-images hidden"></div>
+        </section>
+
+        <!-- Network/Bluetooth Scan Section -->
+        <section class="scan-section hidden" id="network-scan-section">
+            <div class="scan-card">
+                <h2>Network & Bluetooth Scan</h2>
+                <div class="status-indicator" id="status-indicator">
+                    <span class="status idle">Ready to scan</span>
+                </div>
+                <div class="scan-buttons">
+                    <button id="network-scan-btn" class="scan-type-button active">Network Scan</button>
+                    <button id="bluetooth-scan-btn" class="scan-type-button">Bluetooth Scan</button>
+                    <button id="combined-scan-btn" class="scan-type-button">Combined Scan</button>
+                </div>
+                <button id="scan-button" class="scan-button">🚀 Start Scan</button>
+                <div id="progress-bar" class="progress-bar hidden">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="results-section hidden" id="results-section">
+            <h2>Scan Results</h2>
+            <div class="results-tabs">
+                <button class="tab-button active" data-tab="camera">Camera Detections</button>
+                <button class="tab-button" data-tab="network">Network Devices</button>
+                <button class="tab-button" data-tab="bluetooth">Bluetooth Devices</button>
+                <button class="tab-button" data-tab="combined">All Results</button>
+            </div>
+            <div class="results-stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="total-devices">0</span>
+                    <span class="stat-label">Devices Found</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="high-risk">0</span>
+                    <span class="stat-label">High Risk</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="medium-risk">0</span>
+                    <span class="stat-label">Medium Risk</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="low-risk">0</span>
+                    <span class="stat-label">Low Risk</span>
+                </div>
+            </div>
+
+            <div class="chart-section" id="chart-section">
+                <h3>Risk Distribution</h3>
+                <canvas id="risk-chart" width="400" height="200"></canvas>
+            </div>
+
+            <div class="filters-section" id="filters-section">
+                <h3>Filter Results</h3>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label for="filter-risk">Risk Level:</label>
+                        <select id="filter-risk">
+                            <option value="">All</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-type">Device Type:</label>
+                        <select id="filter-type">
+                            <option value="">All</option>
+                            <option value="wireless_camera">Wireless Camera</option>
+                            <option value="security_camera">Security Camera</option>
+                            <option value="baby_monitor">Baby Monitor</option>
+                            <option value="doorbell_camera">Doorbell Camera</option>
+                            <option value="webcam">Webcam</option>
+                            <option value="dvr_system">DVR System</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-confidence">Min Confidence:</label>
+                        <input type="number" id="filter-confidence" min="0" max="100" step="10" placeholder="0">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-scan-method">Scan Method:</label>
+                        <select id="filter-scan-method">
+                            <option value="">All</option>
+                            <option value="network_discovery">Network</option>
+                            <option value="bluetooth_discovery">Bluetooth</option>
+                            <option value="camera_detection">Camera</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button id="apply-filters" class="secondary-button">Apply Filters</button>
+                        <button id="clear-filters" class="secondary-button">Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content active" id="camera-tab">
+                <div class="captured-images" id="captured-images">
+                    <p>No camera detections captured.</p>
+                </div>
+            </div>
+            <div class="tab-content" id="network-tab">
+                <div class="devices-list" id="devices-list-network">
+                    <p>No network devices found.</p>
+                </div>
+            </div>
+            <div class="tab-content" id="bluetooth-tab">
+                <div class="devices-list" id="devices-list-bluetooth">
+                    <p>No Bluetooth devices found.</p>
+                </div>
+            </div>
+            <div class="tab-content" id="combined-tab">
+                <div class="devices-list" id="devices-list">
+                    <p>No devices found.</p>
+                </div>
+            </div>
+
+            <div class="results-buttons">
+                <button id="rescan-button" class="secondary-button">Scan Again</button>
+                <div class="export-options hidden" id="export-options">
+                    <button id="export-json" class="secondary-button">Export as JSON</button>
+                    <button id="export-csv" class="secondary-button">Export as CSV</button>
+                    <button id="export-pdf" class="secondary-button">Export as PDF</button>
+                    <button id="share-results" class="secondary-button">Share Results</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="history-section hidden" id="history-section">
+            <h2>Scan History</h2>
+            <div class="history-list" id="history-list">
+                <p>No scan history available.</p>
+            </div>
+        </section>
+
+        <section class="stats-section hidden" id="stats-section">
+            <h2>Device Statistics</h2>
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Devices</h3>
+                    <span class="stat-value" id="stats-total">0</span>
+                </div>
+                <div class="stat-card">
+                    <h3>By Risk Level</h3>
+                    <div class="sub-stats">
+                        <div>High: <span id="stats-high">0</span></div>
+                        <div>Medium: <span id="stats-medium">0</span></div>
+                        <div>Low: <span id="stats-low">0</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>By Scan Method</h3>
+                    <div class="sub-stats">
+                        <div>Network: <span id="stats-network">0</span></div>
+                        <div>Bluetooth: <span id="stats-bluetooth">0</span></div>
+                        <div>Camera: <span id="stats-camera">0</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Confidence</h3>
+                    <span class="stat-value" id="stats-confidence">0%</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="info-section hidden" id="info-section">
+            <h3>How It Works</h3>
+            <ul>
+                <li>📷 <strong>Live Camera Scan:</strong> Uses computer vision to detect lens glints and IR hotspots</li>
+                <li>📡 <strong>Network Discovery:</strong> Scans local Wi-Fi for IP cameras and IoT devices</li>
+                <li>🔵 <strong>Bluetooth Scan:</strong> Detects nearby BLE devices with suspicious signatures</li>
+                <li>⚠️ <strong>Risk Assessment:</strong> Analyzes devices and flags potential surveillance threats</li>
+            </ul>
+        </section>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
